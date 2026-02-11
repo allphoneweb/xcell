@@ -1,0 +1,206 @@
+div#customer_login {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+}
+
+div#customer_login > :first-child {
+    border-left: 1px solid;
+}
+
+div#customer_login > * {
+    width: 50%;
+    padding: 0 5%;
+}
+
+div#customer_login h2 {
+    margin-bottom: 20px;
+}
+
+div#customer_login form input[type="text"],
+div#customer_login form input[type="email"],
+div#customer_login form input[type="password"] {
+    width: 100%;
+}
+
+div#customer_login form label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+div#customer_login form label.woocommerce-form-login__rememberme {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+div#customer_login form p.woocommerce-LostPassword.lost_password a {
+    font-weight: bold;
+    border-bottom: 1px solid;
+    font-size: 18px;
+}
+
+div#customer_login form a.woocommerce-privacy-policy-link {
+    border-bottom: 1px solid;
+    font-weight: bold;
+}
+
+div#customer_login form input[type="checkbox"] {
+    min-height: 20px;
+    max-height: 20px;
+    width: 20px;
+    min-width: 20px;
+    max-width: 20px;
+}
+
+div#customer_login form input[type="checkbox"]:checked:before {
+    width: 13px;
+    height: 13px;
+}
+
+div#customer_login form button[type="submit"] {
+    background: var(--color-3);
+    border: 1px solid var(--color-3);
+    color: var(--border-color);
+    font-size: 16px;
+    border-radius: 15px;
+    padding: 5px 10px;
+    min-height: 40px;
+    width: 100%;
+    margin: 15px auto;
+    transition: .4s ease-in-out;
+}
+
+.woocommerce-account.logged-in .page-content > .woocommerce {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-navigation {
+    width: 20%;
+}
+
+.woocommerce-account.logged-in .woocommerce-MyAccount-navigation ul {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    list-style: none;
+}
+
+.woocommerce-account.logged-in .woocommerce-MyAccount-navigation ul li {
+    width: 100%;
+    text-align: right;
+    border-top: 1px solid var(--border-color);
+    padding: 15px 10px;
+}
+
+.woocommerce-account.logged-in .woocommerce-MyAccount-navigation ul li.is-active {
+    font-weight: bold;
+}
+
+.woocommerce-account.logged-in .woocommerce-MyAccount-navigation ul li:last-child {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content {
+    width: 75%;
+    padding: 30px;
+    color: #000;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content p {
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content .woocommerce-Addresses > div {
+    margin-bottom: 30px;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content .woocommerce-Addresses a.edit {
+    font-weight: bold;
+    display: inline-block;
+    margin-top: 10px;;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content .woocommerce-Addresses address {
+    margin-top: 10px;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content .woocommerce-address-fields .woocommerce-address-fields__field-wrapper,
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content form.woocommerce-EditAccountForm {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content form.woocommerce-EditAccountForm .clear {
+    display: none;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content .woocommerce-address-fields p.form-row,
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content form.woocommerce-EditAccountForm p.form-row {
+    display: inline-flex;
+    flex-direction: column;
+    width: 48%;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content .woocommerce-address-fields p.form-row label,
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content form.woocommerce-EditAccountForm p.form-row label {
+    margin-bottom: 5px;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content .woocommerce-address-fields p.form-row input,
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content form.woocommerce-EditAccountForm p.form-row input {
+    width: 100%;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content form.woocommerce-EditAccountForm fieldset {
+    margin-top: 15px;
+    padding: 20px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content form h2 {
+    margin-bottom: 20px;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content button[type="submit"] {
+    width: 100%;
+    margin-top: 30px;
+    border: 3px solid var(--color-4);
+    background: var(--color-4);
+    color: var(--border-color);
+    padding: 10px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all .4s ease-in-out;
+}
+
+.woocommerce-account.logged-in .page-content>.woocommerce .woocommerce-MyAccount-content button[type="submit"]:hover {
+    background: transparent;
+    color: var(--color-4);
+}
+
+@media (max-width: 768px) {
+    div#customer_login {
+        flex-direction: column;
+    }
+
+    div#customer_login > * {
+        width: 100%;
+        padding: 20px 0;
+    }
+
+    div#customer_login > :first-child {
+        border-left: none;
+        border-bottom: 1px solid;
+    }
+}

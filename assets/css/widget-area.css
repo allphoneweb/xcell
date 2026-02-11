@@ -1,0 +1,104 @@
+aside#secondary {
+    width: 20%;
+    min-width: 20%;
+    max-width: 20%;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 0 10px 0px var(--border-color);
+    border-radius: 10px;
+    background-color: #fff;
+    padding: 15px;
+    margin-left: 3%;
+    position: sticky;
+    top: var(--top, 180px);
+    max-height: calc(100vh - var(--top, 180px) - 20px);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+aside#secondary > div {
+    margin-bottom: 10px;
+}
+
+aside#secondary .widget_search form > div {
+    position: relative;
+}
+
+aside#secondary .widget_search form > div > input[name="s"] {
+    /* width: 100%; */
+    /* margin: 0; */
+}
+
+aside#secondary .widget_search form > div > input[type="submit"] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80px;
+    margin: 0;
+    background: var(--color-3);
+    color: #fff;
+}
+
+aside#secondary > #wc_price_range_widget_cleanui-2 {
+    margin-bottom: 40px;
+}
+
+aside#secondary .wc-acc-body {
+    /* margin-bottom: 20px; */
+    height: 0;
+    overflow: hidden;
+    transition: height .3s ease-in-out;
+}
+
+aside#secondary h3.widget-title {
+    margin-bottom: 5px;
+}
+
+aside#secondary .accordion-widget h3.widget-title {
+    position: relative;
+    cursor: pointer;
+}
+
+aside#secondary .accordion-widget h3.widget-title::after {
+    content: "\276F";
+    display: inline-block;
+    transform: rotate(-90deg);
+    transform-origin: center right;
+    margin: 0;
+    transition: .3s ease;
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 15px;
+}
+
+/* aside#secondary ul.yith-wcan-list li, */
+aside#secondary .wc-acc-body .wc-acc-body-container > ul > li {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+
+aside#secondary .wc-acc-body .wc-acc-body-container > ul > li > a:before {
+    content: "\f0c8";
+    font-family: "Font Awesome 5 Free";
+    font-weight: normal;
+    display: inline-block;
+    margin-left: 5px;
+}
+
+aside#secondary div.widget_layered_nav_filters > ul > li > a:before {
+    content: "✕";
+    margin-left: 5px;
+    color: red;
+}
+
+aside#secondary .wc-acc-body .wc-acc-body-container > ul > li.chosen > a:before {
+    font-weight: bold;
+}
+
+/* aside#secondary ul.yith-wcan-list li *, */
+aside#secondary .wc-acc-body .wc-acc-body-container > ul > li * {
+    font-size: 16px;
+}

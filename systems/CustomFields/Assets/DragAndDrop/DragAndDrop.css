@@ -1,0 +1,11 @@
+/* .dragging:where(*) {
+    opacity: 0;
+} */
+
+.drag-and-drop-container .over {
+  background-color: #eaeaea !important;
+}
+
+/* .draggable {
+  cursor: pointer;
+} */

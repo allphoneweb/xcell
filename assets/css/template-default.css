@@ -1,0 +1,57 @@
+body.page-template-default article {
+    width: 85%;
+    max-width: 1920px;
+    margin: 0 auto;
+}
+
+body.page-template-default article h2,
+body.page-template-default article h3 {
+    margin: 15px 0;
+}
+
+body.page-template-default article p {
+    margin-bottom: 5px;
+}
+
+body.page-template-default article hr {
+    margin: 20px 0;
+}
+
+body.page-template-default article ol,
+body.page-template-default article ul {
+    margin: 15px;
+    margin-right: 35px;
+    margin-left: 0;
+}
+
+body.page-template-default article ol li,
+body.page-template-default article ul li {
+    margin-bottom: 5px;
+}
+
+body.page-template-default article ul {
+    list-style: disc;
+}
+
+body.page-template-default article form {
+    margin-top: 20px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 15px;
+    border: 1px solid var(--color-3);
+}
+
+body.page-template-default article form > p {
+    margin-bottom: 10px;
+}
+
+body.page-template-default article form .wpcf7-form-control-wrap {
+    display: block;
+    width: 100%;
+}
+
+body.page-template-default article form textarea,
+body.page-template-default article form input:not([type="checkbox"]):not([type="radio"]) {
+    width: 100%;
+    margin-bottom: 0 !important;
+}

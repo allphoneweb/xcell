@@ -1,0 +1,87 @@
+# WordPress Core Files
+wp-admin/
+wp-includes/
+wp-*.php
+xmlrpc.php
+license.txt
+readme.html
+
+# Configuration
+wp-config.php
+.htaccess
+
+# Uploads and Cache
+wp-content/uploads/
+wp-content/cache/
+wp-content/upgrade/
+wp-content/backup-db/
+wp-content/backups/
+
+# Plugins (exclude custom plugins if needed)
+wp-content/plugins/
+!wp-content/plugins/.gitkeep
+
+# Themes (keep only our custom theme)
+wp-content/themes/twentytwenty*/
+wp-content/themes/twentynineteen/
+wp-content/themes/twentytwentyone/
+wp-content/themes/twentytwentytwo/
+wp-content/themes/twentytwentythree/
+wp-content/themes/twentytwentyfour/
+
+# Node modules
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+error_log
+debug.log
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Environment files
+.env
+.env.local
+
+# Composer
+vendor/
+composer.lock
+
+# Build files
+*.min.css
+*.min.js
+*.map
+
+# SFTP config (contains sensitive info)
+.vscode/sftp.json
+
+# Backup files
+*.sql
+*.sql.gz
+*.tar.gz
+*.zip
+backup-*
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+desktop.ini
