@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
             closeTimeout = setTimeout(() => {
                 li.classList.remove('is-open');
                 menu.classList.remove('locked');
-            }, 70);
+            }, 200);
         });
 
         submenu.addEventListener('mouseenter', () => {
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', function () {
             closeTimeout = setTimeout(() => {
                 li.classList.remove('is-open');
                 menu.classList.remove('locked');
-            }, 70);
+            }, 200);
         });
     });
 

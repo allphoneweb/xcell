@@ -16,53 +16,33 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<link rel="icon" type="image/webp" href="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/Xcell-favicon.jpg"/>
-	<?php if(is_product()) { ?>
-		<?php global $post; ?>
-		<!-- <meta property="og:type" content="website" />
-		<meta property="og:title" content="<?php #echo $post->post_title; ?>" />
-		<meta property="og:description" content="עוד מוצר מנצח מבית אולופן יבוא וסחר" />
-		<meta property="og:image" content="<?php #echo get_the_post_thumbnail_url(); ?>" />
-		<meta property="og:image:width" content="350" /> 
-		<meta property="og:image:height" content="350" />
-		<meta property="og:image:type" content="image/jpeg" />
-		<meta property="og:url" content="<?php #echo urldecode(get_post_permalink()); ?>" /> -->
-	<?php } else { ?>
-		<!-- <meta property="og:type" content="website" />
-		<meta property="og:title" content="האתר הרשמי של אולפון יבוא וסחר" />
-		<meta property="og:description" content="מאות מוצרים חדשים וכל הטרנדים השווים ביותר!" />
-		<meta property="og:image" content="<?php #echo get_stylesheet_directory_uri(); ?>/assets/img/AllPhone_Full_Logo.jpg" /> -->
-	<?php } ?>
 </head>
 <body <?php body_class(); ?>>
 <header class="main-header orel">
-	<!-- <div class="header-top-block">
-		<div class="messages">
-			<p class="message">לורם איפסום דולור סיט אמט, קונסקטורר אדיפיסינג אלית הועניב היושבב שערש שמחויט - שלושע ותלברו חשלו שעות</p>
-		</div>
-		<div class="details">
-			<a href="tel:+972522991956"><i class="fas fa-phone-alt"></i> 0522-991956</a>
-			<a href="mailto:xcell.co.il"><i class="fas fa-envelope"></i> test@xcell.co.il</a>
-		</div>
-	</div> -->
-	<div class="header-middle-block">
-		<div class="header-search">
-			<div class="search_form">
-				<div class="new-custom-search-form">
-					<form action="<?php echo site_url(); ?>" role="search">
-						<input type="search" id="global-search" autocomplete="off" name="s" value="<?php echo (isset($_GET['s']) ? esc_html($_GET['s']): '') ?>" placeholder="חיפוש מוצרים ...">
-						<input type="hidden" name="post_type" value="product">
-						<button><i class="fas fa-search"></i></button>
-						<div class="autocomplete-products"></div>
-					</form>
-				</div>
+	<div class="header-search">
+		<div class="search_form">
+			<div class="new-custom-search-form">
+				<form action="<?php echo site_url(); ?>" role="search">
+					<input type="search" id="global-search" autocomplete="off" name="s" value="<?php echo (isset($_GET['s']) ? esc_html($_GET['s']): '') ?>" placeholder="חיפוש מוצרים ...">
+					<input type="hidden" name="post_type" value="product">
+					<button><i class="fas fa-search"></i></button>
+					<div class="autocomplete-products"></div>
+				</form>
 			</div>
 		</div>
+		<div class="details">
+			<a target="_blank" href="https://wa.me/972559494371"><i class="fab fa-whatsapp"></i> Whatsapp</a>
+			<a target="_blank" href="mailto:website.xcell@gmail.com"><i class="fas fa-envelope"></i> website.xcell@gmail.com</a>
+			<a target="_blank" href="tel:+97255949437"><i class="fas fa-phone-alt"></i> 055-9494371</a>
+		</div>
+	</div>
+	<div class="header-middle-block">
 		<a href="<?php echo site_url(); ?>" class="main-logo">
 			<img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/Logo.webp" alt="הלוגו של העסק" />
 		</a>
-		<!-- <div class="pages">
-			<?php #wp_nav_menu(array('menu' => 'SubMenu')); ?>
-		</div> -->
+		<div class="pages">
+			<?php wp_nav_menu(array('menu' => 'SubMenu')); ?>
+		</div>
 		<div class="woo-links">
 			<?php if(!is_user_logged_in()) { ?>
 				<div class="item">
@@ -83,7 +63,7 @@
 				<a href="tel:+972522991956"><i class="fas fa-phone-alt"></i></a>
 				<span class="item-title">שירות</span>
 			</div> -->
-			<div class="item mobile search">
+			<div class="item mobile search" onclick="toggleHeaderSearchForm()">
 				<a><i class="fas fa-search"></i></a>
 				<span class="item-title">חיפוש</span>
 			</div>
@@ -120,4 +100,3 @@
 		<div class="mobile-menu-black-screen" onclick="toggleFixedMenu()"></div>
 	</div>
 </header>
-

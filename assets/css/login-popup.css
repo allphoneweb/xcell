@@ -110,6 +110,7 @@
     background: var(--color-3);
     border: 1px solid var(--color-3);
     color: var(--border-color);
+    margin-top: 15px;
     transition: .4s ease-in-out;
 }
 

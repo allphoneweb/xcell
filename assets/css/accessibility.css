@@ -1,0 +1,35 @@
+#acwp-toolbar-btn:hover, #acwp-toolbar-btn:focus {
+    border-color: var(--color-3) !important;
+}
+
+.acwp-heading,
+body #acwp-toolbar-btn {
+    background-color: var(--color-3) !important;
+}
+
+body #acwp-toolbar-btn-wrap {
+    bottom: 30px !important;
+    left: 10px !important;
+    top: unset !important;
+}
+
+.acwp-toolbar {
+    left: 10px !important;
+}
+
+.acwp-toolbar.acwp-toolbar-show {
+    bottom: 25px !important;
+}
+
+#acwp-toolbar.acwp-style-columns .acwp-togglers {
+    gap: 8px !important;
+}
+
+#acwp-toolbar.acwp-style-columns .acwp-togglers > .acwp-toggler {
+    background: #fff !important;
+    width: calc(50% - 8px) !important;
+}
+
+#acwp-toolbar.acwp-style-columns .acwp-toggler label {
+    margin: 0 !important;
+}

@@ -61,6 +61,7 @@ form.checkout.woocommerce-checkout ul#shipping_method li input[type="radio"] {
 
 form.checkout.woocommerce-checkout ul.cart-items-list {
     width: 100%;
+    margin-right: 0 !important;
 }
 
 form.checkout.woocommerce-checkout ul.cart-items-list li.cart_item {
@@ -137,4 +138,15 @@ form.checkout.woocommerce-checkout ul.wc_payment_methods li.wc_payment_method .p
 
 form.checkout.woocommerce-checkout .woocommerce-privacy-policy-text p {
     font-size: 14px;
+}
+
+form.checkout.woocommerce-checkout ul.wc_payment_methods.payment_methods.methods img {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    form.checkout.woocommerce-checkout > div {
+        width: 90%;
+        margin: 0 auto;
+    }
 }

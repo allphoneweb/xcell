@@ -1,5 +1,6 @@
 <?php
 require get_template_directory() . '/systems/CustomFields/Modules/Pages.php';
+require get_template_directory() . '/systems/CustomFields/Modules/Product.php';
 
 add_action('wp_ajax_get_new_custom_reapter_row', 'get_new_custom_reapter_row');
 function get_new_custom_reapter_row() {

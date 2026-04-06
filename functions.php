@@ -50,7 +50,6 @@ function my_theme_widgets_init() {
     ) );
 }
 
-
 add_action('admin_bar_menu', 'add_toolbar_items', 100);
 function add_toolbar_items($admin_bar) {
     $admin_bar->add_menu( array(
@@ -325,6 +324,50 @@ add_action('rest_api_init', function () {
 function custom_get_search_products($request) {
     $s = $request->get_param('s') ?: "";
     if(!$s || strlen($s) < 3) return new WP_REST_Response(array('message' => 'מחרוזת לא תקינה לחיפוש מוצרים', 's' => $s), 200);
+    
+    // חיפוש לפי כותרת
+    $title_search = new WP_Query(array(
+        'post_type' => 'product',
+        'post_status' => 'publish',
+        'posts_per_page' => 20,
+        's' => $s,
+        'fields' => 'ids'
+    ));
+    
+    // חיפוש לפי ברקוד
+    $barcode_search = new WP_Query(array(
+        'post_type' => 'product',
+        'post_status' => 'publish',
+        'posts_per_page' => 20,
+        'meta_query' => array(
+            array(
+                'key' => '_global_unique_id',
+                'value' => $s,
+                'compare' => 'LIKE'
+            )
+        ),
+        'fields' => 'ids'
+    ));
+    
+    // איחוד תוצאות ייחודיות
+    $product_ids = array_unique(array_merge($title_search->posts, $barcode_search->posts));
+    
+    if (empty($product_ids)) {
+        return new WP_REST_Response(array('products' => array()), 200);
+    }
+    
+    // טען את כל המטא-דאטה בבת אחת (מונע N+1)
+    update_meta_cache('post', $product_ids);
+    
+    // קבל את המוצרים המלאים
+    $products_query = new WP_Query(array(
+        'post_type' => 'product',
+        'post_status' => 'publish',
+        'post__in' => $product_ids,
+        'posts_per_page' => 20,
+        'orderby' => 'post__in'
+    ));
+    
     $products = array_map(function($item) {
         $product_id = $item->ID;
         return array(
@@ -335,10 +378,10 @@ function custom_get_search_products($request) {
             'product_stock_status' => (CheckIfProductIsInStock($product_id)? 'instock': 'outofstock'),
             "product_type" => GetProductType($product_id),
         );
-    }, array_merge(
-        get_posts(array('post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => -1, 's' => $s)),
-        get_posts(array('post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => -1, 'meta_query' => array(array('key' => '_global_unique_id', 'value' => $s, 'compare' => 'LIKE')))),
-    ));
+    }, $products_query->posts);
+    
+    wp_reset_postdata();
+    
     return new WP_REST_Response(array('products' => $products), 200);
 }
 
@@ -376,10 +419,33 @@ add_action('wp_ajax_nopriv_get_mini_cart_items', 'get_mini_cart_items');
 add_action('wp_ajax_get_mini_cart_items', 'get_mini_cart_items');
 function get_mini_cart_items() {
     $cart_products = array();
-    foreach(WC()->cart->get_cart() as $cart_item_key => $cart_item) {
+    $cart_items = WC()->cart->get_cart();
+    
+    if (empty($cart_items)) {
+        echo json_encode($cart_products);
+        die();
+    }
+    
+    // אסוף את כל ה-IDs מראש
+    $product_ids = array();
+    foreach($cart_items as $cart_item) {
+        $product_ids[] = $cart_item['product_id'];
+        if (!empty($cart_item['variation_id'])) {
+            $product_ids[] = $cart_item['variation_id'];
+        }
+    }
+    
+    // טען את כל המטא-דאטה בבת אחת (מונע N+1 queries)
+    if (!empty($product_ids)) {
+        update_meta_cache('post', array_unique($product_ids));
+    }
+    
+    // עכשיו עבור על העגלה
+    foreach($cart_items as $cart_item_key => $cart_item) {
         $product_id = $cart_item['product_id'];
         $variation_id = isset($cart_item['variation_id'])? $cart_item['variation_id']: NULL;
         $real_product_id = ($variation_id)?: $product_id;
+        
         if(IsExistProduct($product_id)) {
             $quantity = $cart_item['quantity'];
             $line_total = isset($cart_item['line_total'])? $cart_item['line_total']: (GetCurrentProductPrice($real_product_id) * $quantity);
@@ -489,11 +555,14 @@ function orel_login_action( $user_login, $user = 0 ) {
 	}
 }
 
-register_nav_menus(array(
-		'primary'	=> esc_html__( 'Primary', 'xcell' ),
-		'secondary' => esc_html__( 'Top bar menu', 'xcell' ),
-	)
-);
+add_action('after_setup_theme', 'xcell_register_menus');
+function xcell_register_menus() {
+	register_nav_menus(array(
+			'primary'	=> esc_html__( 'Primary', 'xcell' ),
+			'secondary' => esc_html__( 'Top bar menu', 'xcell' ),
+		)
+	);
+}
 
 add_filter( 'woo_variation_swatches_variable_item_custom_attributes', 'add_onclick_to_single_variable_item', 10, 4);
 function add_onclick_to_single_variable_item($html_attributes, $data, $attribute_type, $variation_data) {
@@ -536,6 +605,15 @@ add_action('woocommerce_before_shop_loop', function() {
 
 add_action('woocommerce_before_shop_loop', function() {
 	echo '</div>';
+	// כפתור סינון למובייל
+	echo '<button class="mobile-filter-toggle" aria-label="פתח סינון">
+		<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+			<line x1="4" y1="6" x2="20" y2="6"></line>
+			<line x1="4" y1="12" x2="20" y2="12"></line>
+			<line x1="4" y1="18" x2="20" y2="18"></line>
+		</svg>
+		<span>סינון מוצרים</span>
+	</button>';
 }, 99);
 
 add_action( 'init', 'stop_heartbeat', 1 );
@@ -624,6 +702,8 @@ function xcell_scripts() {
 	wp_dequeue_style('block-library-rtl');
 	wp_enqueue_style('xcell-fontawesome-style', get_stylesheet_directory_uri() . '/assets/lib/font-awesome/css/all.min.css', array(), '1.0.0');
 	wp_enqueue_style('xcell-site-style', get_stylesheet_directory_uri() . '/assets/css/style.min.css', array(), time());
+	wp_enqueue_style('xcell-cookies-notice-style', get_stylesheet_directory_uri() . '/assets/css/cookies-notice.css', array(), time());
+	wp_enqueue_style('xcell-accessibility-style', get_stylesheet_directory_uri() . '/assets/css/accessibility.css', array(), time());
 	wp_enqueue_style('xcell-template-default-style', get_stylesheet_directory_uri() . '/assets/css/template-default.css', array(), time());
 	wp_enqueue_style('xcell-header-style', get_stylesheet_directory_uri() . '/assets/css/header.css', array(), time());
 	wp_enqueue_style('xcell-mini-cart-style', get_stylesheet_directory_uri() . '/assets/css/mini-cart.css', array(), time());
@@ -651,6 +731,10 @@ function xcell_scripts() {
 	if(is_checkout()) {
 		wp_enqueue_style('xcell-checkout', get_stylesheet_directory_uri() . '/assets/css/checkout.css', array(), time());
 	}
+
+    if ( is_order_received_page() ) {
+        wp_enqueue_style('xcell-thankyou', get_stylesheet_directory_uri() . '/assets/css/thankyou.css', array(), time());
+    }
 
 
 	// if (is_product()) {
@@ -868,15 +952,21 @@ function get_single_variation_attributes($variation_id, $decode_value = false) {
 function get_current_available_variations($product_id) {
     $variations = [];
     if (get_post_type($product_id) !== 'product') return $variations;
+    
     $variation_ids = get_posts([
         'post_type'   => 'product_variation',
         'post_parent' => $product_id,
         'numberposts' => -1,
         'post_status' => 'publish',
+        'fields' => 'ids', // רק IDs לביצועים טובים יותר
     ]);
 
-    foreach ($variation_ids as $variation) {
-        $variation_id = $variation->ID;
+    if (empty($variation_ids)) return $variations;
+    
+    // טען את כל המטא-דאטה בבת אחת (מונע N+1 queries)
+    update_meta_cache('post', $variation_ids);
+
+    foreach ($variation_ids as $variation_id) {
         $variations[] = array(
             'attributes' => get_single_variation_attributes($variation_id),
             'product_id' => $product_id,
@@ -1051,43 +1141,79 @@ function is_product_on_sale($product_id, $regular_price = NULL, $sale_price = NU
 }
 
 function GetRandomNewProducts($limit = 15) {
-	return get_posts(array(
-        'post_type'      => 'product',
-        'posts_per_page' => $limit,
-        'orderby'        => 'rand',
-        'order'          => 'ASC',
-        'meta_key'       => '_stock_status',
-        'meta_value'     => 'instock',
-        'date_query'     => array(
-            array(
-                'after' => '30 days ago',
+    $cache_key = 'random_new_products_' . $limit;
+    $products = get_transient($cache_key);
+    
+    if (false === $products) {
+        // קח יותר מוצרים ואז ערבב ידנית (מהיר יותר מ-RAND())
+        $products = get_posts(array(
+            'post_type'      => 'product',
+            'posts_per_page' => $limit * 3,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+            'meta_key'       => '_stock_status',
+            'meta_value'     => 'instock',
+            'date_query'     => array(
+                array(
+                    'after' => '30 days ago',
+                ),
             ),
-        ),
-    ));
+            'fields' => 'ids',
+        ));
+        
+        // ערבב ידנית
+        shuffle($products);
+        $products = array_slice($products, 0, $limit);
+        
+        // קבל את המוצרים המלאים
+        if (!empty($products)) {
+            $products = get_posts(array(
+                'post_type' => 'product',
+                'post__in' => $products,
+                'posts_per_page' => $limit,
+                'orderby' => 'post__in'
+            ));
+        }
+        
+        // שמור ל-1 שעה
+        set_transient($cache_key, $products, HOUR_IN_SECONDS);
+    }
+    
+    return $products;
 }
 
 function GetHotProducts($limit = 15) {
-	return get_posts(array(
-        'post_type'      => 'product',
-        'posts_per_page' => $limit,
-        'meta_key'       => 'total_sales',
-        'orderby'        => 'meta_value_num',
-        'order'          => 'DESC',
-    ));
+    $cache_key = 'hot_products_' . $limit;
+    $products = get_transient($cache_key);
+    
+    if (false === $products) {
+        $products = get_posts(array(
+            'post_type'      => 'product',
+            'posts_per_page' => $limit,
+            'meta_key'       => 'total_sales',
+            'orderby'        => 'meta_value_num',
+            'order'          => 'DESC',
+        ));
+        
+        // שמור ל-2 שעות
+        set_transient($cache_key, $products, 2 * HOUR_IN_SECONDS);
+    }
+    
+    return $products;
 }
 
 function GetCartSliderProductHTML($id) {
 	$TextHTML = "";
 	$product = wc_get_product($id);
+    $product_subtitle = get_post_meta($id, 'subtitle_text', true);
 	$TextHTML .= "<li class='product type-product post-{$id}'>";
-		$product_permakink = get_permalink($id);
-		$TextHTML .= "<a class='woocommerce-LoopProduct-link woocommerce-loop-product__link' href='{$product_permakink}'>";
-			$TextHTML .= get_current_product_image($id);
-			$TextHTML .= "<h2 class='woocommerce-loop-product__title'>" . get_the_title($id) . "</h2>";
+		$TextHTML .= "<a class='woocommerce-LoopProduct-link woocommerce-loop-product__link' href='" . $product->get_permalink() . "'>";
+			$TextHTML .= $product->get_image();
+			$TextHTML .= "<h2 class='woocommerce-loop-product__title'>" . $product->get_name() . "</h2>";
+            $TextHTML .= "<span class='product-subtitle'>" . $product_subtitle . "</span>";
 		$TextHTML .= "</a>";
-		$TextHTML .= "<span class='price'>" . wc_price(get_post_meta($id, '_price', true)) . "</span>";
-		// $TextHTML .= custom_loop_add_to_cart_button("", $product, []);
-		$TextHTML .= woocommerce_quantity_input(array('product_id' => $product_id), $product, false);
+		$TextHTML .= "<span class='price'>" . wc_price($product->get_price()) . "</span>";
+		$TextHTML .= woocommerce_quantity_input(array('product_id' => $id), $product, false);
 	$TextHTML .= "</li>";
 
 	return $TextHTML;
@@ -1096,6 +1222,11 @@ function GetCartSliderProductHTML($id) {
 add_filter( 'woocommerce_quantity_input_args', 'jk_woocommerce_quantity_input_args', 10, 2 );
 function jk_woocommerce_quantity_input_args( $args, $product ) {
 	// if($args['input_value']) return $args;
+    if (is_admin() && !wp_doing_ajax()) {
+        return $args;
+    }
+
+    $args['min_value'] = 0;
 	$is_variable_product = $product->is_type('variable');
 	$is_variation_product = $product->is_type('variation');
 	$product_id = $product->get_id();
@@ -1125,10 +1256,7 @@ function jk_woocommerce_quantity_input_args( $args, $product ) {
 			}
 		}
 	}
-
-	if (is_product()) {
-        $args['min_value']   = 0;
-    }
+    
 
 	return $args;
 }
@@ -1177,9 +1305,22 @@ function bbloomer_change_number_related_products( $args ) {
 	return $args;
 }
 
+// add_action( 'template_redirect', 'redirect_cart_to_checkout' );
+// function redirect_cart_to_checkout() {
+//     if ( is_cart() && ! is_admin() && ! is_ajax() ) {
+//         wp_redirect( wc_get_checkout_url() );
+//         exit;
+//     }
+// }
+
 add_action( 'template_redirect', 'redirect_cart_to_checkout' );
 function redirect_cart_to_checkout() {
-    if ( is_cart() && ! is_admin() && ! is_ajax() ) {
+
+    if ( is_admin() || is_ajax() ) {
+        return;
+    }
+
+    if ( is_cart() && ! WC()->cart->is_empty() ) {
         wp_redirect( wc_get_checkout_url() );
         exit;
     }
@@ -1332,11 +1473,32 @@ function getMonth($month) {
     }
 }
 
+add_action('woocommerce_single_product_summary', 'close_href_before_product_title', 5);
 add_action('woocommerce_before_shop_loop_item_title', 'close_href_before_product_title');
 function close_href_before_product_title() {
-	woocommerce_template_loop_product_title();
-	echo "</a>";
-	remove_action('woocommerce_shop_loop_item_title', 'woocommerce_template_loop_product_title');
+	global $product;
+	$product_id = $product->get_id();
+	$subtitle = get_post_meta( $product_id, 'subtitle_text', true );
+	$brand_img_src = GetCurrentBrandImg($product_id);
+	if($brand_img_src) echo '<img class="brand-logo" src="' . $brand_img_src . '" />';
+
+	if(!is_product()) {
+		woocommerce_template_loop_product_title();
+		echo "<span class='product-subtitle'>$subtitle</span>";
+		echo "</a>";
+		remove_action('woocommerce_shop_loop_item_title', 'woocommerce_template_loop_product_title');
+	} else {
+		echo "<span class='product-subtitle'>$subtitle</span>";
+	}
+}
+
+function GetCurrentBrandImg($product_id) {
+	$terms = wp_get_post_terms($product_id, 'product_brand');
+	if (!empty($terms)) {
+		$brand_term = $terms[0];
+		$brand_image_id = get_term_meta($brand_term->term_id, 'thumbnail_id', true);
+		return wp_get_attachment_url($brand_image_id);
+	}
 }
 
 function get_current_product_image($product_id, $size = 'woocommerce_thumbnail') {
@@ -1396,7 +1558,7 @@ function custom_loop_add_to_cart_button($button, $product, $args) {
 	if ($product && $product->is_type('simple')) {
 		$product_id =  esc_attr($product->get_id());
 		// $button_html = '<a href="%s" data-quantity="1" data-product_id="%s" data-product_sku="%s" class="button product_type_simple add_to_cart_button ajax_add_to_cart" aria-label="%s" rel="nofollow"><i class="fas fa-cart-plus"></i></a>';
-		$button_html .= '<a onclick="OpenArchiveCartForm(this)" href="%s" data-quantity="1" data-product_id="%s" data-product_sku="%s" class="button product_type_simple add_to_cart_button ajax_add_to_cart" aria-label="%s" rel="nofollow"><i class="fas fa-plus"></i></a>';
+		$button_html = '<a onclick="OpenArchiveCartForm(this)" href="%s" data-quantity="1" data-product_id="%s" data-product_sku="%s" class="button product_type_simple add_to_cart_button ajax_add_to_cart" aria-label="%s" rel="nofollow"><i class="fas fa-plus"></i></a>';
         $button = sprintf($button_html, esc_url($product->add_to_cart_url()), $product_id, esc_attr($product->get_sku()), esc_attr($product->get_title()));
     }
 
@@ -1440,20 +1602,58 @@ function add_category_thumbnail_to_menu_title( $item ) {
 
 add_filter('wp_nav_menu_objects', 'auto_add_product_subcategories_to_menu', 10, 2);
 function auto_add_product_subcategories_to_menu($items, $args) {
+    // Cache the entire menu
+    $menu_id = (isset($args->menu) && is_object($args->menu) && isset($args->menu->term_id)) ? $args->menu->term_id : 0;
+    $cache_key = 'nav_menu_with_subcats_' . $menu_id;
+    $cached_items = get_transient($cache_key);
+    
+    // if (false !== $cached_items) {
+    //     return $cached_items;
+    // }
+    
     $original_items = $items;
     $new_items = [];
+    
+    // אסוף את כל ה-parent IDs בבת אחת
+    $parent_ids = array();
+    foreach ($original_items as $item) {
+        if ($item->object == 'product_cat' && $item->type == 'taxonomy') {
+            $parent_ids[] = $item->object_id;
+        }
+    }
+    
+    // קבל את כל התת-קטגוריות - שאילתה נפרדת לכל parent
+    $all_children = array();
+    if (!empty($parent_ids)) {
+        foreach ($parent_ids as $parent_id) {
+            $child_categories = get_terms(array(
+                'taxonomy' => 'product_cat',
+                'parent' => $parent_id,
+                'hide_empty' => true,
+            ));
+            
+            if (!empty($child_categories) && !is_wp_error($child_categories)) {
+                $all_children[$parent_id] = $child_categories;
+            }
+        }
+        
+        // טען את כל המטא-דאטה של התמונות בבת אחת
+        $all_term_ids = array();
+        foreach ($all_children as $children) {
+            $all_term_ids = array_merge($all_term_ids, wp_list_pluck($children, 'term_id'));
+        }
+        if (!empty($all_term_ids)) {
+            update_meta_cache('term', $all_term_ids);
+        }
+    }
 
     foreach ($original_items as $item) {
         $new_items[] = $item;
 
         if ($item->object == 'product_cat' && $item->type == 'taxonomy') {
-            $child_categories = get_terms(array(
-                'taxonomy' => 'product_cat',
-                'parent' => $item->object_id,
-                'hide_empty' => true,
-            ));
-
-            foreach ($child_categories as $child) {
+            $children = isset($all_children[$item->object_id]) ? $all_children[$item->object_id] : array();
+            
+            foreach ($children as $child) {
 				$thumbnail_id = get_term_meta($child->term_id, 'thumbnail_id', true);
                 $image_url = wp_get_attachment_url($thumbnail_id);
                 $child_item = new stdClass();
@@ -1470,12 +1670,18 @@ function auto_add_product_subcategories_to_menu($items, $args) {
                 $child_item->description = '';
                 $child_item->classes = array();
                 $child_item->xfn = '';
+                $child_item->current = false;
+                $child_item->current_item_ancestor = false;
+                $child_item->current_item_parent = false;
 
                 $new_items[] = $child_item;
             }
         }
     }
-
+    
+    // שמור ל-30 דקות
+    set_transient($cache_key, $new_items, 30 * MINUTE_IN_SECONDS);
+    
     return $new_items;
 }
 
@@ -1492,12 +1698,29 @@ function GetCurrentThemeSingleCategoryHTML($term_link, $image_url, $name) {
 
 add_filter('login_form_middle', 'custom_login_placeholders');
 function custom_login_placeholders($content) {
-    ob_start();
-    ?>
+    ob_start(); ?>
     <style>
         #loginform label {
 			display: none;
 		}
+
+        #loginform p.login-remember label {
+            display: flex;
+            align-items: center;
+        }
+
+        #loginform p.login-remember label input[type="checkbox"] {
+            min-height: 20px;
+            max-height: 20px;
+            width: 20px;
+            min-width: 20px;
+            max-width: 20px;
+        }
+
+        #loginform p.login-remember label input[type="checkbox"]:checked:before {
+            width: 13px;
+            height: 13px;
+        }
 
 		#loginform .password-wrapper {
 			position: relative;
@@ -1546,8 +1769,7 @@ function custom_login_placeholders($content) {
 			}
 		});
     </script>
-    <?php
-    return ob_get_clean();
+    <?php return ob_get_clean();
 }
 
 add_action('wp_ajax_nopriv_ajax_login', 'handle_ajax_login');
@@ -1566,6 +1788,7 @@ function handle_ajax_login() {
     $username = sanitize_text_field($_POST['log'] ?? '');
     $password = $_POST['pwd'] ?? '';
     $remember = ! empty($_POST['rememberme']);
+    $redirect_to = $_POST['redirect_to'] ?? home_url();
 
     if ($username === '' || $password === '') {
         wp_send_json_error([
@@ -1589,7 +1812,7 @@ function handle_ajax_login() {
     wp_send_json_success([
         'message' => 'התחברת בהצלחה',
         'user_id' => $user->ID,
-        'redirect' => apply_filters('ajax_login_redirect', home_url())
+        'redirect' => apply_filters('ajax_login_redirect', $redirect_to)
     ]);
 }
 
@@ -1764,10 +1987,19 @@ function is_term_need_sort_by_release_date($term_id, $taxonomy = 'product_cat') 
  * בודק אם יש לפחות מוצר אחד במלאי בקטגוריה
  */
 function category_has_instock_products($term_id) {
+    // נסה לקבל מ-cache
+    $cache_key = 'category_has_stock_' . $term_id;
+    $cached = get_transient($cache_key);
+    
+    if (false !== $cached) {
+        return (bool) $cached;
+    }
+    
     $args = [
         'post_type'      => 'product',
         'posts_per_page' => 1,
         'fields'         => 'ids',
+        'no_found_rows'  => true, // אופטימיזציה
         'meta_query'     => [
             [
                 'key'   => '_stock_status',
@@ -1779,13 +2011,18 @@ function category_has_instock_products($term_id) {
                 'taxonomy' => 'product_cat',
                 'field'    => 'term_id',
                 'terms'    => [$term_id],
-                'include_children' => true, // חשוב!
+                'include_children' => true,
             ],
         ],
     ];
 
     $q = new WP_Query($args);
-    return $q->found_posts > 0;
+    $has_products = !empty($q->posts);
+    
+    // שמור ל-15 דקות
+    set_transient($cache_key, $has_products ? 1 : 0, 15 * MINUTE_IN_SECONDS);
+    
+    return $has_products;
 }
 
 add_filter('bulk_actions-edit-product', 'register_bulk_publish_products');
@@ -1823,12 +2060,177 @@ function bulk_publish_products_admin_notice() {
     }
 }
 
+/**
+ * WhatsApp button on product page with prefilled message + product link
+ */
+// add_action('woocommerce_single_product_summary', 'allphone_whatsapp_product_button', 35);
+// add_action('woocommerce_before_single_product_summary', 'allphone_whatsapp_product_button', 30);
+add_action('woocommerce_product_thumbnails', 'allphone_whatsapp_product_button', 99999999);
+function allphone_whatsapp_product_button() {
+    if ( ! is_product() ) return;
 
+    $phone = '972559494371';
+
+    $product_id = get_the_ID();
+    $product_url = get_permalink($product_id);
+
+    // $product_title = get_the_title($product_id);
+
+    $message = "היי, אשמח לקבל מידע על המוצר הזה:\n\n" . $product_url;
+
+    $whatsapp_url = 'https://wa.me/972559494371?text=' . rawurlencode($message);
+
+    $whatsapp_logo = get_stylesheet_directory_uri() . '/assets/img/WhatsApp_icon.webp';
+
+    echo '<div class="product_whatsapp_button">';
+        echo '<img src="' . esc_url($whatsapp_logo) . '" alt="Whatsapp Logo" />'; 
+        echo '<a href="' . esc_url($whatsapp_url) . '" target="_blank" rel="noopener noreferrer">אני רוצה לקבל עוד פרטים על המוצר</a>';
+    echo '</div>';
+}
+
+add_action('wp_footer', function() {
+    if (!is_product()) return;
+    ?>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const gallery = document.querySelector('.woo-product-gallery-slider.images');
+            const button  = document.querySelector('.product_whatsapp_button');
+            if (gallery && button) {
+                gallery.appendChild(button);
+            }
+        });
+    </script>
+    <?php
+});
+
+/**
+ * Custom Open Graph Tags
+ */
+add_action('wp_head', 'allphone_custom_og_tags', 5);
+function allphone_custom_og_tags() {
+
+    if (is_admin()) return;
+
+    global $post;
+
+    $url   = get_permalink();
+    $title = get_the_title();
+    $desc  = get_bloginfo('description');
+    $image = '';
+
+    if (is_product()) {
+        $product = wc_get_product(get_the_ID());
+
+        $title = $product->get_name();
+        $desc  = wp_strip_all_tags($product->get_short_description());
+
+        if (!$desc) {
+            $desc = wp_strip_all_tags($product->get_description());
+        }
+
+        if (has_post_thumbnail()) {
+            $image_data = wp_get_attachment_image_src(get_post_thumbnail_id(), 'full');
+            $image = $image_data[0];
+        }
+    } elseif (is_singular()) {
+        $desc = wp_strip_all_tags(get_the_excerpt());
+
+        if (has_post_thumbnail()) {
+            $image_data = wp_get_attachment_image_src(get_post_thumbnail_id(), 'full');
+            $image = $image_data[0];
+        }
+    }
+
+    if (!$image) {
+        $image = get_stylesheet_directory_uri() . '/assets/img/XcellShop.jpeg';
+    }
+
+    if(!$desc) {
+        $desc = "אצלנו תמצאו מגוון רחב של מוצרי סלולר ומחשוב במחירים המשתלמים בישראל, עם אחריות מלאה, שירות מקצועי וליווי מלא - כדי שתקנו נכון ובראש שקט.";
+    }
+
+    ?>
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="<?php echo esc_url($url); ?>" />
+    <meta property="og:title" content="<?php echo esc_attr($title); ?>" />
+    <meta property="og:description" content="<?php echo esc_attr($desc); ?>" />
+    <meta property="og:image" content="<?php echo esc_url($image); ?>" />
+    <meta property="og:site_name" content="<?php echo esc_attr(get_bloginfo('name')); ?>" />
+
+    <!-- WhatsApp Specific -->
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+<?php }
+
+add_filter('the_title', function($title, $post_id){
+
+    if (get_post_type($post_id) !== 'product') {
+        return $title;
+    }
+
+    $title = str_replace('-', '&#8209;', $title);
+
+    return $title;
+
+}, 10, 2);
+
+add_filter('woocommerce_is_shop', function($is_shop) {
+    if (is_page('sales')) {
+        return true;
+    }
+
+    return $is_shop;
+});
+
+add_action('woocommerce_product_query', function($q) {
+    if (is_page('sales')) {
+        $sale_ids = wc_get_product_ids_on_sale();
+        $q->set('post__in', !empty($sale_ids) ? $sale_ids : array(0));
+        $q->set('posts_per_page', 20);
+    }
+});
+
+add_filter('excerpt_length', 'custom_excerpt_length');
+function custom_excerpt_length($length) {
+    return 30; // מספר מילים
+}
+
+
+add_filter('woocommerce_order_get_formatted_billing_address', 'custom_formatted_billing_address', 10, 3);
+function custom_formatted_billing_address($address, $raw_address, $order) {
+    $output  = '<p>';
+    $output .= '<strong>שם פרטי:</strong> ' . $order->get_billing_first_name() . '<br>';
+    $output .= '<strong>שם משפחה:</strong> ' . $order->get_billing_last_name() . '<br>';
+    $output .= '<strong>טלפון:</strong> ' . $order->get_billing_phone() . '<br>';
+    $output .= '<strong>עיר:</strong> ' . $order->get_billing_city() . '<br>';
+    $output .= '<strong>כתובת:</strong> ' . $order->get_billing_address_1() . '<br>';
+
+    if($order->get_billing_address_2()) {
+        $output .= '<strong>דירה:</strong> ' . $order->get_billing_address_2() . '<br>';
+    }
+
+    if($order->get_billing_postcode()) {
+        $output .= '<strong>מיקוד:</strong> ' . $order->get_billing_postcode() . '<br>';
+    }
+
+    if($order->get_billing_company()) {
+        $output .= '<strong>שם העסק:</strong> ' . $order->get_billing_company() . '<br>';
+    }
+
+    $output .= '</p>';
+
+    return $output;
+}
 
 require get_template_directory() . '/systems/CustomFields/CustomFields.php';
 require get_template_directory() . '/systems/CustomTaxonomy/CustomTaxonomy.php';
 require get_template_directory() . '/systems/ExtraProductAddons/ExtraProductAddons.php';
 require get_template_directory() . '/systems/OptionPage/OptionPage.php';
+require get_template_directory() . '/systems/smart-ajax-product-filter/smart-ajax-product-filter.php';
+require get_template_directory() . '/systems/Blog.php';
 require get_template_directory() . '/systems/DuplicateCategory.php';
 require get_template_directory() . '/widgets/Widgets.php';
 // require get_template_directory() . '/systems/LoadMoreProducts.php';

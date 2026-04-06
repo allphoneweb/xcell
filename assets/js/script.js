@@ -1,5 +1,5 @@
 'use strict';
-console.log('Script.jd Losded!');
+// console.log('Script.jd Losded!');
 var MAX_MOBILE_SIZE = 768;
 var IS_MOBILE = (window.innerWidth > MAX_MOBILE_SIZE)? false: true;
 var IS_MINI_CART_NEED_UPDATE = true;
@@ -64,6 +64,11 @@ var timeout, search_timeout;
                 //     document.getElementById("login-response").innerHTML = '<div style="color: #ff3f3f;">שגיאה בלתי צפוייה, רענן את הדף ונסה שוב</div>';
                 // });
             });
+        }
+
+        var elHeader = document.querySelector('header.main-header');
+        if(elHeader) {
+            document.documentElement.style.setProperty('--header-height', `${elHeader.offsetHeight}px`);
         }
 
         var elHasChildrenMenuItems = document.querySelectorAll('header.main-header .mobile-menu .categories ul.menu > li > a');
@@ -159,7 +164,7 @@ function toggleFixedMenu() {
 function UpdateMyCartItem(item) {
     if (timeout !== undefined) clearTimeout(timeout);
     var customData = createDataToVariationProduct(item);
-    console.log(customData);
+    // console.log(customData);
     var variationDataQty = item.getAttribute('data-qty-' + customData.variation_id);
     if(+customData.qty < 0) return;
     if(customData.variation_id && customData.qty === variationDataQty) return;
@@ -172,8 +177,15 @@ function UpdateMyCartItem(item) {
             beforeSend: function() {
                 ChangeQtyBtnsStatus('dis');
             }, success: function(price) {
-                ReadyMiniCartBeforeUpdate()
-                toggleCustomMiniCart();
+                ReadyMiniCartBeforeUpdate();
+                var elCustomMiniCart = document.querySelector('.custom-mini-cart');
+                if(elCustomMiniCart) {
+                    var isMiniCartOpen = (elCustomMiniCart.classList.contains('open'))? true: false;
+                    if(!isMiniCartOpen) {
+                        toggleCustomMiniCart();
+                    }
+                }
+
                 ChangeQtyBtnsStatus('act');
                 if (customData.variation_id) item.setAttribute("data-qty-" + customData.variation_id, customData.qty);
 
@@ -292,10 +304,31 @@ function toggleCustomMiniCart() {
     if(is_cart_page() || is_checkout_page()) return;
     var elCustomMiniCart = document.querySelector('.custom-mini-cart');
     if(elCustomMiniCart) {
-        console.log('toggleCustomMiniCart')
         if(!elCustomMiniCart.classList.contains('open') && IS_MINI_CART_NEED_UPDATE) GetCartItems(elCustomMiniCart);
         elCustomMiniCart.classList.toggle('open');
         toggleWebsiteScrolling();
+    }
+}
+
+function toggleHeaderSearchForm() {
+    var elHeaderSearch = document.querySelector('.header-search');
+    if(elHeaderSearch) {
+        var isOpen = elHeaderSearch.classList.contains('open');
+        if(isOpen) {
+            // Close search
+            elHeaderSearch.classList.remove('open');
+            elHeaderSearch.style.height = '0';
+        } else {
+            // Open search
+            elHeaderSearch.classList.add('open');
+            var elSearchForm = elHeaderSearch.querySelector('.search_form');
+            if(elSearchForm) {
+                elSearchForm.focus();
+                elHeaderSearch.style.height = elSearchForm.offsetHeight + 'px';
+            } else {
+                elHeaderSearch.style.height = 'auto';
+            }
+        }
     }
 }
 
@@ -339,6 +372,11 @@ function updateVH() {
     if(elHeaderBottomBlocks) {
         elHeaderBottomBlocks.setAttribute('data-height', innerHeight + 'px');
     }
+
+    var elCustomMiniCart = document.querySelector('.custom-mini-cart');
+    if(elCustomMiniCart) {
+        elCustomMiniCart.style.height = innerHeight + 'px';
+    }
 }
 
 function is_cart_page() {
@@ -374,8 +412,8 @@ function DeleteCartItems(btn, event = NULL) {
                 jQuery('body').trigger('update_checkout');
             } else {
                 if(cart_item_key) {
-                    var elMiniCartItem = btn.parentElement.parentElement;
-                    if(elMiniCartItem.classList.contains('mini-cart-item')) {
+                    var elMiniCartItem = btn.closest('.cart_item');
+                    if(elMiniCartItem) {
                         elMiniCartItem.classList.add('deleted');
                         setTimeout(function() {
                             elMiniCartItem.parentElement.removeChild(elMiniCartItem);
@@ -467,3 +505,49 @@ function OpenArchiveCartForm(btn) {
         }
     }
 }
+
+// פתיחה וסגירה של מסנן במובייל
+document.addEventListener('DOMContentLoaded', function() {
+    const filterToggle = document.querySelector('.mobile-filter-toggle');
+    const sidebar = document.querySelector('aside#secondary');
+    
+    if (filterToggle && sidebar) {
+        // פתיחת המסנן
+        filterToggle.addEventListener('click', function() {
+            sidebar.classList.add('filter-open');
+            document.body.classList.add('filter-overlay');
+            filterToggle.classList.add('active');
+        });
+        
+        // סגירת המסנן בלחיצה על X
+        sidebar.addEventListener('click', function(e) {
+            const rect = sidebar.getBoundingClientRect();
+            const closeButtonArea = {
+                left: rect.left,
+                right: rect.left + 50,
+                top: rect.top,
+                bottom: rect.top + 50
+            };
+            
+            if (e.clientX >= closeButtonArea.left && 
+                e.clientX <= closeButtonArea.right && 
+                e.clientY >= closeButtonArea.top && 
+                e.clientY <= closeButtonArea.bottom) {
+                sidebar.classList.remove('filter-open');
+                document.body.classList.remove('filter-overlay');
+                filterToggle.classList.remove('active');
+            }
+        });
+        
+        // סגירת המסנן בלחיצה על ה-overlay
+        document.body.addEventListener('click', function(e) {
+            if (document.body.classList.contains('filter-overlay') && 
+                !sidebar.contains(e.target) && 
+                !filterToggle.contains(e.target)) {
+                sidebar.classList.remove('filter-open');
+                document.body.classList.remove('filter-overlay');
+                filterToggle.classList.remove('active');
+            }
+        });
+    }
+});

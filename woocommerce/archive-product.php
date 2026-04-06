@@ -43,30 +43,26 @@ do_action( 'woocommerce_shop_loop_header' );
 if ( woocommerce_product_loop() ) {
     if(is_product_category()) {
 		if($term_id) {
-			// $childrens = $term_id? get_terms($term->taxonomy, array('parent' => $term_id, 'hide_empty' => false)): array();
 			$sort_by_release_date = get_term_meta($term_id, 'sort_by_release_date', true);
 			$hide_empty_or_out_of_stock_categories = true;
-			if($sort_by_release_date) {
-				// $childrens = get_terms([
-				// 	'taxonomy'   => $term->taxonomy,
-				// 	'parent'     => $term_id,
-				// 	'hide_empty' => false,
-				// 	'meta_key'   => 'release_date',
-				// 	'orderby'    => 'meta_value',
-				// 	'order'      => 'DESC', // מהחדש לישן
-				// ]);
+			
+			// נסה לקבל מ-cache
+			$cache_key = 'category_children_' . $term_id . '_' . ($sort_by_release_date ? 'sorted' : 'normal');
+			$childrens = get_transient($cache_key);
+			
+			if (false === $childrens) {
+				if($sort_by_release_date) {
+					$childrens = get_terms([
+						'taxonomy'   => $term->taxonomy,
+						'parent'     => $term_id,
+						'hide_empty' => $hide_empty_or_out_of_stock_categories,
+					]);
 
-				$childrens = get_terms([
-					'taxonomy'   => $term->taxonomy,
-					'parent'     => $term_id,
-					'hide_empty' => $hide_empty_or_out_of_stock_categories,
-				]);
-
-				if($hide_empty_or_out_of_stock_categories) {
-					$childrens = array_filter($childrens, function($term) {
-						return category_has_instock_products($term->term_id);
-					});
-				}
+					if($hide_empty_or_out_of_stock_categories) {
+						$childrens = array_filter($childrens, function($term) {
+							return category_has_instock_products($term->term_id);
+						});
+					}
 
 				$dates = [];
 				foreach ($childrens as $t) {
@@ -74,21 +70,25 @@ if ( woocommerce_product_loop() ) {
 					$dates[$t->term_id] = preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) ? $d : '0000-00-00';
 				}
 
-				usort($childrens, function($a, $b) use ($dates) {
-					$da = $dates[$a->term_id] ?? '0000-00-00';
-					$db = $dates[$b->term_id] ?? '0000-00-00';
+					usort($childrens, function($a, $b) use ($dates) {
+						$da = $dates[$a->term_id] ?? '0000-00-00';
+						$db = $dates[$b->term_id] ?? '0000-00-00';
 
-					if ($da !== $db) return strcmp($db, $da); // DESC
-					return (int)$b->term_id <=> (int)$a->term_id; // DESC
-				});
-
-			} else {
-				$childrens = get_terms($term->taxonomy, array('parent' => $term_id, 'hide_empty' => $hide_empty_or_out_of_stock_categories));
-				if($hide_empty_or_out_of_stock_categories) {
-					$childrens = array_filter($childrens, function($term) {
-						return category_has_instock_products($term->term_id);
+						if ($da !== $db) return strcmp($db, $da); // DESC
+						return (int)$b->term_id <=> (int)$a->term_id; // DESC
 					});
+
+				} else {
+					$childrens = get_terms($term->taxonomy, array('parent' => $term_id, 'hide_empty' => $hide_empty_or_out_of_stock_categories));
+					if($hide_empty_or_out_of_stock_categories) {
+						$childrens = array_filter($childrens, function($term) {
+							return category_has_instock_products($term->term_id);
+						});
+					}
 				}
+				
+				// שמור ל-15 דקות
+				set_transient($cache_key, $childrens, 15 * MINUTE_IN_SECONDS);
 			}
 
 			if(count($childrens) > 0) {

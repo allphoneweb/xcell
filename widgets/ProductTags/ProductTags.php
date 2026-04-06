@@ -60,32 +60,52 @@ class Filtered_Product_Tag_Widget extends WP_Widget {
 
         global $wp_query;
 
-        $tags = [];
-
+        // יצירת cache key ייחודי לפי העמוד הנוכחי
+        $cache_key = 'product_tags_widget_';
         if (is_tax('phone_series')) {
             $term = get_queried_object();
-            if ($term instanceof WP_Term) {
-                $tag_ids = get_term_meta($term->term_id, 'related_product_tags_ids', true);
-                $tag_ids = is_array($tag_ids) ? array_filter($tag_ids) : [];
+            $cache_key .= 'phone_series_' . ($term ? $term->term_id : '0');
+        } elseif (is_tax('product_cat')) {
+            $term = get_queried_object();
+            $cache_key .= 'product_cat_' . ($term ? $term->term_id : '0');
+        } else {
+            $cache_key .= 'shop';
+        }
+        
+        // נסה לקבל מ-cache
+        $tags = get_transient($cache_key);
+        
+        if (false === $tags) {
+            $tags = [];
 
-                if (!empty($tag_ids)) {
-                    $tags = get_terms([
-                        'taxonomy' => 'product_tag',
-                        'include' => $tag_ids,
-                        'hide_empty' => true,
-                        'orderby' => 'name',
-                    ]);
+            if (is_tax('phone_series')) {
+                $term = get_queried_object();
+                if ($term instanceof WP_Term) {
+                    $tag_ids = get_term_meta($term->term_id, 'related_product_tags_ids', true);
+                    $tag_ids = is_array($tag_ids) ? array_filter($tag_ids) : [];
+
+                    if (!empty($tag_ids)) {
+                        $tags = get_terms([
+                            'taxonomy' => 'product_tag',
+                            'include' => $tag_ids,
+                            'hide_empty' => true,
+                            'orderby' => 'name',
+                        ]);
+                    }
                 }
             }
-        }
 
-        if (empty($tags)) {
-            $product_ids = wp_list_pluck($wp_query->posts, 'ID');
-            $tags = wp_get_object_terms($product_ids, 'product_tag', [
-                'orderby' => 'name',
-                'order' => 'ASC',
-                'fields' => 'all',
-            ]);
+            if (empty($tags)) {
+                $product_ids = wp_list_pluck($wp_query->posts, 'ID');
+                $tags = wp_get_object_terms($product_ids, 'product_tag', [
+                    'orderby' => 'name',
+                    'order' => 'ASC',
+                    'fields' => 'all',
+                ]);
+            }
+            
+            // שמור ל-10 דקות
+            set_transient($cache_key, $tags, 10 * MINUTE_IN_SECONDS);
         }
 
         if (empty($tags) || is_wp_error($tags)) return;

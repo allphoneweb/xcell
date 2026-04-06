@@ -46,14 +46,15 @@ ul.products {
 
 ul.products li.product {
     position: relative;
-    width: 22%;
+    width: 30%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-direction: column;
     text-align: center;
     align-self: stretch;
-    padding: 20px;
+    /* padding: 30px 15px; */
+    padding: 15px;
     margin: 3% 2%;
     margin-top: 0;
     border: 1px solid var(--border-color);
@@ -62,20 +63,60 @@ ul.products li.product {
     background-color: #fff;
 }
 
+.product span.product-subtitle {
+    font-weight: 300;
+    font-size: 14px;
+    margin-top: 5px;
+    margin-bottom: 20px;
+    display: block;
+    max-width: 100%;
+    width: 100%;
+    word-wrap: break-word;
+    padding: 0;
+}
+
+.single-product span.product-subtitle {
+    display: block;
+    width: 100%;
+    text-align: right;
+    font-size: 18px;
+}
+
+body.single-product div.product section.related.products li.product a {
+    display: flex;
+    flex-direction: column;
+}
+
+body.single-product div.product section.related.products .product-subtitle {
+    text-align: center;
+    order: 99;
+}
+
 @media (min-width: 768px) {
-    ul.products li.product:nth-child(4n+1) {
+    ul.products li.product:nth-child(3n+1) {
         margin-right: 0;
     }
 
-    ul.products li.product:nth-child(4n) {
+    ul.products li.product:nth-child(3n) {
         margin-left: 0;
     }
 }
 
+ul.products li.product img.brand-logo {
+    max-height: 30px;
+    max-width: 90px;
+    /* position: absolute;
+    top: 5px;
+    left: 5px; */
+    pointer-events: none;
+    margin-bottom: 5px;
+}
+
 ul.products li.product h2.woocommerce-loop-product__title {
     font-size: 16px;
-    font-weight: 400;
-    margin: 20px auto;
+    font-weight: 500;
+    /* margin: 20px auto 0; */
+    margin: 0 auto;
     text-align: center;
 }
 
@@ -88,7 +129,8 @@ ul.products li.product span.price {
 
 body.single-product div.product p.price del,
 ul.products li.product span.price del {
-    color: #bf0000;
+    /* color: #bf0000; */
+    color: #b1b1b1;
     margin-left: 5px;
 }
 
@@ -141,11 +183,11 @@ ul.products li.product span.onsale {
     border-radius: 5px 5px 5px 0;
     background-image: -webkit-linear-gradient(120deg, var(--color-2) 0%, var(--color-1) 100%);
     display: block;
-    padding: 9px 12px;
+    padding: 9px 15px;
     font-weight: bold;
     text-align: center;
     line-height: 1;
-    font-size: 16px;
+    font-size: 18px;
     letter-spacing: 1px;
     color: #fff;
     text-shadow: 1px 1px #000;
@@ -226,21 +268,41 @@ body.single-product div.product .woocommerce-product-gallery {
 }
 
 body.single-product div.product .summary {
-    width: 45%;
     order: -1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 45%;
+    background: #fff;
+    padding: 25px 20px;
+    border: 2px solid var(--border-color);
+    border-radius: 15px;
+}
+
+body.single-product div.product img.brand-logo {
+    width: 120px;
+    max-height: 40px;
+    order: -1;
+    margin-bottom: 10px;
+    align-self: end;
 }
 
 body.single-product div.product section.related.products {
     width: 100%;
     text-align: center;
     margin-top: 50px;
-    padding-top: 50px;
-    border-top: 1px solid var(--border-color);
+    /* padding-top: 50px; */
+    /* border-top: 1px solid var(--border-color); */
     order: 999;
 }
 
+body.single-product div.product section.related.products > h2 {
+    margin-bottom: 10px;
+    font-size: 30px;
+}
+
 body.single-product div.product h1.product_title {
-    margin-bottom: 20px;
+    margin-bottom: 0;
     font-size: 35px;
     font-weight: 400;
 }
@@ -249,11 +311,15 @@ body.single-product div.product p.price {
     font-size: 22px;
 }
 
-body.single-product div.product .woocommerce-product-details__short-description {
+body.single-product div.product .summary > .woocommerce-product-details__short-description {
     width: 100%;
-    max-height: 250px;
-    overflow-y: auto;
+    /* max-height: 250px;
+    overflow-y: auto; */
     margin-bottom: 20px;
+}
+
+body.single-product div.product .summary > .woocommerce-product-details__short-description hr {
+    margin: 10px auto;
 }
 
 body.single-product div.product .woocommerce-product-details__short-description h2,
@@ -264,11 +330,11 @@ body.single-product div.product .woocommerce-product-details__short-description 
 body.single-product div.product .product_meta {
     display: flex;
     flex-direction: column;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 body.single-product div.product .product_meta > span {
-    /* margin: 2px 0; */
+    margin: 2px 0;
     font-weight: bold;
 }
 
@@ -283,6 +349,15 @@ body.single-product div.product .product_meta > span.tagged_as {
 
 body.single-product div.product .product_meta > span * {
     font-weight: 400;
+}
+
+body.single-product div.product .product_meta a.brand-page-link {
+    font-size: 25px;
+    margin-top: 10px;
+    font-weight: bold;
+    text-align: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
 }
 
 ul.products li.product .loop-product-bottom {
@@ -675,7 +750,9 @@ section.categories ul.the-categories.owl-carousel .owl-stage {
 
 ul.products li.product img.woocommerce-placeholder,
 ul.products li.product img.attachment-woocommerce_thumbnail {
-    height: 200px;
+    width: 90%;
+    height: 120px;
+    margin-bottom: 15px;
 }
 
 section.categories .owl-carousel {
@@ -703,7 +780,7 @@ label.woocommerce-form__label.woocommerce-form__label-for-checkbox.checkbox inpu
 }
 
 label.woocommerce-form__label.woocommerce-form__label-for-checkbox span.woocommerce-terms-and-conditions-checkbox-text {
-    font-size: 20px;
+    font-size: 16px;
 }
 
 label.woocommerce-form__label.woocommerce-form__label-for-checkbox span.woocommerce-terms-and-conditions-checkbox-text a {
@@ -711,10 +788,42 @@ label.woocommerce-form__label.woocommerce-form__label-for-checkbox span.woocomme
     text-decoration: underline;
 }
 
+.product_whatsapp_button {
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: bold;
+    gap: 10px;
+    padding: 5px;
+    width: max-content;
+    margin: 10px auto;
+}
+
+.product_whatsapp_button > img {
+    height: 40px;
+}
+
 @media (max-width: 768px) {
+    main#primary, main#main {
+        margin: 20px auto;
+    }
+
     ul.products li.product {
-        width: 46%;
+        width: 48%;
         margin: 2%;
+        padding: 10px;
+    }
+
+    li.product:nth-child(odd) {
+        margin-right: 0 !important;
+    }
+    
+    li.product:nth-child(even) {
+        margin-left: 0 !important;
     }
 
     section.categories ul.the-categories:not(.owl-carousel) {
@@ -728,6 +837,14 @@ label.woocommerce-form__label.woocommerce-form__label-for-checkbox span.woocomme
     section.categories ul.the-categories:not(.owl-carousel) li.single-cat a.single-cat-container .single-cat-img-container {
         width: 25vw;
         height: 25vw;
+    }
+
+    body.single-product div.product section.related.products {
+        margin-top: 20px;
+    }
+
+    body.single-product div.product section.related.products > h2 {
+        font-size: 24px;
     }
 
     section.categories ul.the-categories li.single-cat a.single-cat-container .single-cat-img-container {
@@ -761,7 +878,12 @@ label.woocommerce-form__label.woocommerce-form__label-for-checkbox span.woocomme
         padding: 0;
         /* margin-bottom: 30px; */
         display: flex;
-        justify-content: space-between;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .product_whatsapp_button {
+        width: 100%;
     }
 
     body.single-product div.product .wpgs-for.slick-initialized {
@@ -777,6 +899,7 @@ label.woocommerce-form__label.woocommerce-form__label-for-checkbox span.woocomme
         position: unset;
         /* margin-top: 20px; */
         width: 13%;
+        margin-right: 2%;
     }
 
     body.single-product div.product .wpgs-nav .slick-track {
@@ -792,7 +915,7 @@ label.woocommerce-form__label.woocommerce-form__label-for-checkbox span.woocomme
     }
 
     body.single-product div.product h1.product_title {
-        width: 85%;
+        width: 100%;
         font-size: 30px;
         margin-top: 20px;
         /* text-align: center; */
@@ -800,6 +923,15 @@ label.woocommerce-form__label.woocommerce-form__label-for-checkbox span.woocomme
 
     p.woocommerce-result-count, .custom-sorting form.woocommerce-ordering select.orderby {
         font-size: 14px;
+    }
+
+    .shop-loop-wrapper {
+        flex-wrap: wrap;
+    }
+
+    ul.products li.product img.woocommerce-placeholder,
+    ul.products li.product img.attachment-woocommerce_thumbnail {
+        height: 120px;
     }
 
     /* body.single-product div.product form.cart {

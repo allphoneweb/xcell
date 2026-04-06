@@ -263,89 +263,89 @@ add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script('olp-tabs-script', get_stylesheet_directory_uri() . '/systems/ExtraProductAddons/olp-tabs.js', array( 'jquery', 'jquery-ui-core' ), '1.0.0', true);
 });
 
-add_action('woocommerce_single_product_summary', function () {
-    // add_action('woocommerce_before_single_product_summary', function() {
-        global $product;
-        if (!$product instanceof WC_Product) return;
-        if (!function_exists('olp_tab_slug')) return;
+// add_action('woocommerce_single_product_summary', function () { 
+add_action('woocommerce_product_thumbnails', function() {
+    global $product;
+    if (!$product instanceof WC_Product) return;
+    if (!function_exists('olp_tab_slug')) return;
 
-        $fixed_map = function_exists('olp_get_fixed_tabs_map') ? olp_get_fixed_tabs_map(): [];
-        $cat_titles = function_exists('olp_get_tabs_from_product_categories') ? olp_get_tabs_from_product_categories($product->get_id()): [];
+    $fixed_map = function_exists('olp_get_fixed_tabs_map') ? olp_get_fixed_tabs_map(): [];
+    $cat_titles = function_exists('olp_get_tabs_from_product_categories') ? olp_get_tabs_from_product_categories($product->get_id()): [];
 
-        $per_product_map = get_post_meta($product->get_id(), '_olp_tab_map', true);
-        if (!is_array($per_product_map)) $per_product_map = [];
+    $per_product_map = get_post_meta($product->get_id(), '_olp_tab_map', true);
+    if (!is_array($per_product_map)) $per_product_map = [];
 
-        $all_titles = array_unique(array_merge($cat_titles, array_keys($fixed_map)));
-        if (empty($all_titles)) return;
+    $all_titles = array_unique(array_merge($cat_titles, array_keys($fixed_map)));
+    if (empty($all_titles)) return;
 
-        $render = [];
-        foreach ($all_titles as $title) {
-            $slug = olp_tab_slug($title);
+    $render = [];
+    foreach ($all_titles as $title) {
+        $slug = olp_tab_slug($title);
 
-            $ids_fixed = isset($fixed_map[$title]) ? (array) $fixed_map[$title] : [];
-            $ids_prod  = isset($per_product_map[$slug]) ? (array) $per_product_map[$slug] : [];
-            $ids = array_values(array_unique(array_merge(
-                array_map('absint', $ids_fixed),
-                array_map('absint', $ids_prod)
-            )));
+        $ids_fixed = isset($fixed_map[$title]) ? (array) $fixed_map[$title] : [];
+        $ids_prod  = isset($per_product_map[$slug]) ? (array) $per_product_map[$slug] : [];
+        $ids = array_values(array_unique(array_merge(
+            array_map('absint', $ids_fixed),
+            array_map('absint', $ids_prod)
+        )));
 
-            if (!$ids) continue;
+        if (!$ids) continue;
 
-            $items = [];
-            foreach ($ids as $pid) {
-                $p = wc_get_product($pid);
-                if (!$p) continue;
-                if (!$p->is_type('simple')) continue;
-                if (!$p->is_purchasable() || !$p->is_in_stock()) continue;
-                $items[] = $p;
-            }
-            
-            if ($items) $render[$title] = $items;
+        $items = [];
+        foreach ($ids as $pid) {
+            $p = wc_get_product($pid);
+            if (!$p) continue;
+            if (!$p->is_type('simple')) continue;
+            if (!$p->is_purchasable() || !$p->is_in_stock()) continue;
+            $items[] = $p;
+        }
+        
+        if ($items) $render[$title] = $items;
+    }
+
+    if (empty($render)) return;
+
+    echo '<div class="olp-tabs" dir="' . (is_rtl() ? 'rtl' : 'ltr') . '">';
+        echo '<h3 class="olp-title">מוצרים משלימים</h3>';
+        echo '<div class="olp-tab-buttons">';
+        $first = true; $i = 0;
+        foreach ($render as $title => $_) {
+            $id = 'olp-tab-' . (++$i);
+            echo '<button type="button" class="' . ($first ? 'is-active' : '') . '" data-target="' . esc_attr($id) . '">' . esc_html($title) . '</button>';
+            $first = false;
+        }
+        echo '</div>';
+
+        $first = true; $i = 0;
+        $button_icon = '<i class="fas fa-plus"></i>'; // '<i class="fas fa-cart-plus"></i>';
+        $button_html = '<a href="%s" data-quantity="1" data-product_id="%s" data-product_sku="%s" class="button product_type_simple add_to_cart_button ajax_add_to_cart" aria-label="%s" rel="nofollow">' . $button_icon . '</a>';
+        foreach ($render as $title => $items) {
+            $id = 'olp-tab-' . (++$i);
+            echo '<div class="olp-tab-panel ' . ($first ? 'is-active' : '') . '" id="' . esc_attr($id) . '">';
+                echo '<div class="olp-grid">';
+                    foreach ($items as $p) {
+                        $pid   = $p->get_id();
+                        $name  = $p->get_name();
+                        $price = $p->get_price_html();
+                        $thumb = get_the_post_thumbnail($pid, 'thumbnail', ['style' => 'width:48px; height:48px;']);
+
+                        echo '<div class="olp-item">';
+                            echo $thumb ?: '<div style="width:48px; height:48px;"></div>';
+                            echo '<div style="flex:1;min-width:0;">';
+                                echo '<div class="olp-item-name">' . esc_html($name) . '</div>';
+                                echo '<div class="price">' . $price . '</div>';
+                            echo '</div>';
+                            echo '<div>';
+                                // echo '<button type="button" class="button olp-add" data-product_id="' . esc_attr($pid) . '">' . esc_html__('הוסף לסל', 'olp') . '</button>';
+                                echo sprintf($button_html, esc_url($p->add_to_cart_url()), $pid, esc_attr($p->get_sku()), esc_attr($p->get_title()));
+                            echo '</div>';
+                        echo '</div>';
+                    }
+                echo '</div>';
+            echo '</div>';
+            $first = false;
         }
 
-        if (empty($render)) return;
-
-        echo '<div class="olp-tabs" dir="' . (is_rtl() ? 'rtl' : 'ltr') . '">';
-            echo '<h3 class="olp-title">מוצרים משלימים</h3>';
-            echo '<div class="olp-tab-buttons">';
-            $first = true; $i = 0;
-            foreach ($render as $title => $_) {
-                $id = 'olp-tab-' . (++$i);
-                echo '<button type="button" class="' . ($first ? 'is-active' : '') . '" data-target="' . esc_attr($id) . '">' . esc_html($title) . '</button>';
-                $first = false;
-            }
-            echo '</div>';
-
-            $first = true; $i = 0;
-            $button_icon = '<i class="fas fa-plus"></i>'; // '<i class="fas fa-cart-plus"></i>';
-            $button_html = '<a href="%s" data-quantity="1" data-product_id="%s" data-product_sku="%s" class="button product_type_simple add_to_cart_button ajax_add_to_cart" aria-label="%s" rel="nofollow">' . $button_icon . '</a>';
-            foreach ($render as $title => $items) {
-                $id = 'olp-tab-' . (++$i);
-                echo '<div class="olp-tab-panel ' . ($first ? 'is-active' : '') . '" id="' . esc_attr($id) . '">';
-                    echo '<div class="olp-grid">';
-                        foreach ($items as $p) {
-                            $pid   = $p->get_id();
-                            $name  = $p->get_name();
-                            $price = $p->get_price_html();
-                            $thumb = get_the_post_thumbnail($pid, 'thumbnail', ['style' => 'width:48px; height:48px;']);
-
-                            echo '<div class="olp-item">';
-                                echo $thumb ?: '<div style="width:48px; height:48px;"></div>';
-                                echo '<div style="flex:1;min-width:0;">';
-                                    echo '<div class="olp-item-name">' . esc_html($name) . '</div>';
-                                    echo '<div class="price">' . $price . '</div>';
-                                echo '</div>';
-                                echo '<div>';
-                                    // echo '<button type="button" class="button olp-add" data-product_id="' . esc_attr($pid) . '">' . esc_html__('הוסף לסל', 'olp') . '</button>';
-                                    echo sprintf($button_html, esc_url($p->add_to_cart_url()), $pid, esc_attr($p->get_sku()), esc_attr($p->get_title()));
-                                echo '</div>';
-                            echo '</div>';
-                        }
-                    echo '</div>';
-                echo '</div>';
-                $first = false;
-            }
-
-        echo '</div>';
-    // }, 25);
-}, 45);
+    echo '</div>';
+// }, 45);
+}, 999);

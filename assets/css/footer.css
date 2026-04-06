@@ -45,7 +45,7 @@ footer .footer-top .footer-links-container .item .item-links-container ul.footer
 footer .footer-top .footer-links-container .item .item-links-container ul.footer-links li.link {
     text-align: center;
     margin-bottom: 7px;
-    font-size: 18px;
+    font-size: 16px;
 }
 
 footer .footer-top .footer-links-container .item .item-links-container ul.footer-links.contact li.link {
@@ -133,6 +133,7 @@ footer .footer-bottom .social-links > a img {
         margin-bottom: 0px;
         width: 100%;
         position: relative;
+        text-align: right;
     }
 
     footer .footer-top .footer-links-container .item h3::after {

@@ -1,39 +1,39 @@
-body.page-template-default article {
+body.page-template-default:not(.woocommerce-page) article {
     width: 85%;
     max-width: 1920px;
     margin: 0 auto;
 }
 
-body.page-template-default article h2,
-body.page-template-default article h3 {
+body.page-template-default:not(.woocommerce-page) article h2,
+body.page-template-default:not(.woocommerce-page) article h3 {
     margin: 15px 0;
 }
 
-body.page-template-default article p {
+body.page-template-default:not(.woocommerce-page) article p {
     margin-bottom: 5px;
 }
 
-body.page-template-default article hr {
+body.page-template-default:not(.woocommerce-page) article hr {
     margin: 20px 0;
 }
 
-body.page-template-default article ol,
-body.page-template-default article ul {
+body.page-template-default:not(.woocommerce-page) article ol,
+body.page-template-default:not(.woocommerce-page) article ul {
     margin: 15px;
     margin-right: 35px;
     margin-left: 0;
 }
 
-body.page-template-default article ol li,
-body.page-template-default article ul li {
+body.page-template-default:not(.woocommerce-page) article ol li,
+body.page-template-default:not(.woocommerce-page) article ul li {
     margin-bottom: 5px;
 }
 
-body.page-template-default article ul {
+body.page-template-default:not(.woocommerce-page) article ul {
     list-style: disc;
 }
 
-body.page-template-default article form {
+body.page-template-default:not(.woocommerce-page) article form {
     margin-top: 20px;
     padding: 20px;
     background: #fff;
@@ -41,17 +41,17 @@ body.page-template-default article form {
     border: 1px solid var(--color-3);
 }
 
-body.page-template-default article form > p {
+body.page-template-default:not(.woocommerce-page) article form > p {
     margin-bottom: 10px;
 }
 
-body.page-template-default article form .wpcf7-form-control-wrap {
+body.page-template-default:not(.woocommerce-page) article form .wpcf7-form-control-wrap {
     display: block;
     width: 100%;
 }
 
-body.page-template-default article form textarea,
-body.page-template-default article form input:not([type="checkbox"]):not([type="radio"]) {
+body.page-template-default:not(.woocommerce-page) article form textarea,
+body.page-template-default:not(.woocommerce-page) article form input:not([type="checkbox"]):not([type="radio"]) {
     width: 100%;
     margin-bottom: 0 !important;
 }

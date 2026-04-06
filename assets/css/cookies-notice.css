@@ -1,0 +1,32 @@
+#moove_gdpr_cookie_info_bar {
+    z-index: 999999999 !important;
+    width: 250px !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    box-shadow: 3px 1px 15px #9f9f9f !important;
+}
+
+#moove_gdpr_cookie_info_bar * {
+    /* font-family: "Heebo", sans-serif !important; */
+    font-family: 'NotoSansHebrew', sans-serif !important;
+}
+
+#moove_gdpr_cookie_info_bar .moove-gdpr-info-bar-container {
+    padding: 10px !important;
+}
+
+#moove_gdpr_cookie_info_bar .moove-gdpr-button-holder {
+    padding: 0 !important;
+    margin-top: 10px !important;
+    width: 100% !important;
+}
+
+#moove_gdpr_cookie_info_bar .moove-gdpr-button-holder button {
+    width: 100% !important;
+}
+
+#moove_gdpr_cookie_info_bar .moove-gdpr-info-bar-container .moove-gdpr-info-bar-content {
+    text-align: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+}

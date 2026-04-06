@@ -50,7 +50,7 @@ get_header(); ?>
     ul.products.products-slider li.product {
         width: 100%;
         margin: 0;
-        min-height: 430px;
+        min-height: 330px;
         margin-top: 20px;
     }
 
