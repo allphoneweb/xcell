@@ -1,6 +1,6 @@
 # XCell - WooCommerce Theme 🛒
 
-תימת WordPress מותאמת אישית לאתר המסחר האלקטרוני של XCell (AllPhone).
+תבנית WordPress מותאמת אישית לאתר המסחר האלקטרוני של XCELL.
 
 ## 📋 תיאור
 
